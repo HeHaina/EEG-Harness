@@ -1,0 +1,1 @@
+{"name":"Synthetic channel RMS","version":"1.0","license":"Apache-2.0","requires_python":["numpy"],"inputs":["synthetic_voltage_v"],"outputs":["rms_csv"],"operator_confirmation":"explicit local invocation"}

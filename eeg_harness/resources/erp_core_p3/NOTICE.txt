@@ -1,0 +1,9 @@
+ERP CORE P3 Derived Demonstration Summary Bundle
+Source Dataset: Kappenman et al. (2021), ERP CORE, NeuroImage 225, 117465 (doi:10.1016/j.neuroimage.2020.117465)
+Dataset License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+These precomputed derived ERP group/member waveform matrices, aggregate condition counts,
+KDE sensitivity metrics, and standard 2D EEG channel coordinates are packaged for immediate
+offline exploration. No continuous or single-trial raw human EEG recordings (.set/.fdt/.fif)
+are redistributed in this package. Re-running from source requires pointing the application to
+a local copy of the CC BY 4.0 pre-ICA EEGLAB ERP CORE P3 source recordings.

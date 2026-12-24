@@ -1,0 +1,27 @@
+include LICENSE NOTICE THIRD_PARTY_NOTICES.md README.md README.zh-CN.md
+recursive-include demo *.py
+recursive-include tests test_*.py
+include tests/conftest.py
+include benchmarks/planner_eval.json benchmarks/run_planner_eval.py
+include benchmarks/verify_public.py benchmarks/reference_stage4.py
+global-exclude *.py[cod]
+
+recursive-include eeg_harness/skills *.md
+recursive-include eeg_harness/resources/erp_core_p3 *
+include benchmarks/erp_core_p3.py
+include benchmarks/results/erp_core_p3_summary.json
+include eeg_harness/desktop/evidence_viewers.py
+include eeg_harness/desktop/ica_triad.py
+include eeg_harness/desktop/ica_controller.py
+include eeg_harness/desktop/golden_home.py
+include eeg_harness/desktop/delivery_dialog.py
+include eeg_harness/application/delivery_basket.py
+include eeg_harness/application/erp_core_demo.py
+include eeg_harness/desktop/golden_erp.py
+recursive-include eeg_harness/i18n/locales *.json
+recursive-include eeg_harness/config/presets *.json
+recursive-include eeg_harness/plugins */plugin.json
+recursive-include eeg_harness/ui *.html
+include eeg_harness/report/replay_sources.txt
+recursive-include docs *.md *.png
+include Start-EEG-Harness.bat

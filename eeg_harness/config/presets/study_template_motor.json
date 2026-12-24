@@ -1,0 +1,14 @@
+{
+  "template_version": "motor-1",
+  "parameters": {
+    "filter": {"l_freq": 1, "h_freq": 40}, "reference": "average", "notch": [50], "resample": 250,
+    "exclude_from_eeg": ["M1", "M2", "CB1", "CB2"],
+    "conditions": {"long_right": ["1"], "long_left": ["2"], "short_left": ["3"], "short_right": ["4"]},
+    "epoch_branches": [
+      {"branch_id":"long", "tmin":-0.5, "tmax":4, "baseline":[-0.5,0], "event_map":{"long_right":["1"],"long_left":["2"]}},
+      {"branch_id":"short", "tmin":-0.5, "tmax":5, "baseline":[-0.5,0], "event_map":{"short_left":["3"],"short_right":["4"]}}
+    ],
+    "review_gates": ["review_intake", "review_ica", "review_epochs"]
+  },
+  "acceptance": {"required_channels":["C3","C4"], "distinct_subject_folds":true, "branch_samples":{"long":1126,"short":1376}}
+}

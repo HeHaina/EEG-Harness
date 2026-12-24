@@ -1,0 +1,14 @@
+{
+  "N1": {"polarity": "neg", "channels": ["F3", "F4", "Fz"], "tmin": 0.08, "tmax": 0.14},
+  "N2": {"polarity": "neg", "channels": ["Fz"], "tmin": 0.23, "tmax": 0.29},
+  "P1": {"polarity": "pos", "channels": ["O1", "O2", "Oz"], "tmin": 0.08, "tmax": 0.14},
+  "P2": {"polarity": "pos", "channels": ["F3", "F4", "Fz"], "tmin": 0.27, "tmax": 0.33},
+  "P300": {"polarity": "pos", "channels": ["Pz", "Fz", "Cz"], "tmin": 0.30, "tmax": 0.60},
+  "MMN": {"polarity": "neg", "channels": ["Fz", "Cz"], "tmin": 0.15, "tmax": 0.25},
+  "P50": {"polarity": "pos", "channels": ["Cz", "T3", "T4", "FPz"], "tmin": 0.04, "tmax": 0.06},
+  "LPP": {"polarity": "pos", "channels": ["CPz", "CP1", "CP2"], "tmin": 0.45, "tmax": 0.75},
+  "N170": {"polarity": "neg", "channels": ["T5", "T6", "P7", "P8"], "tmin": 0.17, "tmax": 0.23},
+  "VPP": {"polarity": "pos", "channels": ["Fz", "F1", "F2"], "tmin": 0.17, "tmax": 0.23},
+  "N400": {"polarity": "neg", "channels": ["Pz", "Oz"], "tmin": 0.30, "tmax": 0.50},
+  "P450": {"polarity": "pos", "channels": ["T7"], "tmin": 0.30, "tmax": 0.50}
+}

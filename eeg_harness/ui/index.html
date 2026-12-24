@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<!-- Copyright 2026 Ted Black | SPDX-License-Identifier: Apache-2.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>EEG-Harness</title>
+<style>
+  :root{
+    --navy:#1C2644; --navy2:#232F55; --cream:#F0ECE3; --cream2:#E6E0D4;
+    --ink:#1A2030; --body:#3A4150; --muted:#5A6270; --hint:#9AA0A8;
+    --gold:#C8A870; --gold2:#9C7A45; --teal:#2F8F72; --line:#CAC4B4; --card:#fff;
+    --mono:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;
+    --sans:"Microsoft YaHei","PingFang SC",system-ui,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:13px}
+  .app{display:flex;min-height:100vh}
+  /* sidebar */
+  .side{width:208px;background:var(--navy);color:#E2DCD0;display:flex;flex-direction:column;flex-shrink:0}
+  .brand{padding:18px 18px 14px;border-bottom:1px solid #2E3D5C}
+  .brand h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.5px}
+  .brand p{margin:4px 0 0;font-size:10px;color:#8A96A8;letter-spacing:1px}
+  nav{display:flex;flex-direction:column;padding:8px 0}
+  nav button{all:unset;cursor:pointer;padding:9px 18px;font-size:12.5px;color:#B9C2D4;display:flex;gap:8px;align-items:center}
+  nav button:hover{background:#232F55;color:#fff}
+  nav button.on{background:#232F55;color:#fff;border-left:2px solid var(--gold)}
+  nav .k{font-family:var(--mono);font-size:10px;color:#6E7A90}
+  .jobs-panel{padding:10px 12px;border-top:1px solid #2E3D5C;flex:1;overflow:auto}
+  .jobs-panel h2{font-size:10px;letter-spacing:1px;color:#6E7A90;margin:6px 6px 8px;font-weight:500}
+  .job-item{padding:7px 8px;border-radius:4px;cursor:pointer;margin-bottom:2px;border:1px solid transparent}
+  .job-item:hover{background:#232F55}
+  .job-item.on{background:#232F55;border-color:#3A4A6E}
+  .job-item .id{font-family:var(--mono);font-size:10.5px;color:#DCE3F0}
+  .job-item .meta{font-size:10px;color:#8A96A8;margin-top:2px}
+  /* main */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .top{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.45)}
+  .top .t{font-size:16px;font-weight:600}
+  .top .sub{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .spacer{flex:1}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:3px;font-size:11px;border:1px solid var(--line);background:#fff}
+  .chip.ok{border-color:#BFDCCF;background:#EDF6F1;color:#1F6B54}
+  .chip.run{border-color:#C8D2E8;background:#EEF1F9;color:#26365E}
+  .chip.wait{border-color:var(--gold);background:#FBF4E7;color:var(--gold2)}
+  .chip.fail{border-color:#E3C2C2;background:#FBEFEF;color:#8C3B3B}
+  button.act{all:unset;cursor:pointer;padding:6px 12px;border-radius:3px;font-size:12px;background:var(--navy);color:#fff}
+  button.act:hover{background:var(--navy2)}
+  button.act.gold{background:var(--gold);color:var(--ink)}
+  button.act.teal{background:var(--teal)}
+  button.act.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  select.act{padding:5px 8px;border:1px solid var(--line);border-radius:3px;font-size:12px;background:#fff;font-family:var(--sans);cursor:pointer}
+  .view{padding:18px 20px 40px;overflow:auto;flex:1}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:14px}
+  .card h3{margin:0 0 10px;font-size:12px;letter-spacing:.5px;color:var(--muted);font-weight:600;text-transform:uppercase}
+  table{border-collapse:collapse;width:100%;font-size:12px}
+  th{text-align:left;font-weight:600;color:var(--muted);font-size:10.5px;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid var(--gold)}
+  td{padding:7px 8px;border-bottom:1px solid #EDE8DC}
+  tr.sel td{background:#FBF7EE}
+  .mono{font-family:var(--mono)}
+  .muted{color:var(--muted)}
+  .hint{color:var(--hint);font-size:11px}
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .col{flex:1;min-width:240px}
+  /* command bar */
+  .cmd{display:flex;gap:8px;margin-bottom:12px}
+  .cmd input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:3px;font-size:13px;background:#fff;font-family:var(--sans)}
+  .interp{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .kv{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;font-size:11px;background:#fff}
+  .kv b{background:var(--cream2);color:var(--muted);font-weight:600;padding:4px 8px;font-size:10px;letter-spacing:.4px}
+  .kv span{padding:4px 9px;font-family:var(--mono),var(--sans)}
+  .steps{display:flex;flex-direction:column;gap:6px}
+  .step{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:4px;padding:9px 12px;background:#fff}
+  .step.gate{border-color:var(--gold);background:#FDFAF3}
+  .step .n{width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step.gate .n{background:var(--gold);color:var(--ink)}
+  .step .name{font-weight:600;font-size:12.5px}
+  .step .desc{color:var(--muted);font-size:10.5px}
+  .tag{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:2px;background:var(--gold);color:var(--ink);font-weight:600;letter-spacing:.5px}
+  .done{color:var(--teal);font-size:11px;font-family:var(--mono)}
+  /* stepper */
+  .stepper{display:flex;align-items:center;gap:0;margin:6px 0 2px;flex-wrap:wrap}
+  .stepper .s{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding:0 4px}
+  .stepper .dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;background:#fff}
+  .stepper .dot.done{background:var(--teal);border-color:var(--teal);color:#fff}
+  .stepper .dot.now{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+  .stepper .arrow{color:var(--line);margin:0 2px}
+  /* artifacts */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .art{border:1px solid var(--line);border-radius:4px;background:#fff;padding:8px;cursor:pointer}
+  .art img{width:100%;height:130px;object-fit:contain;background:#fff;border-radius:2px}
+  .art .lbl{font-size:10.5px;color:var(--muted);margin-top:6px;font-family:var(--mono);word-break:break-all}
+  /* timeline */
+  .tl{position:relative;padding-left:18px}
+  .tl:before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:1px;background:var(--line)}
+  .ev{position:relative;margin-bottom:12px;font-size:11.5px}
+  .ev:before{content:"";position:absolute;left:-16px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+  .ev.gold:before{background:var(--gold)}
+  .ev .t{font-family:var(--mono);font-size:10px;color:var(--hint)}
+  .ev .a{font-weight:600}
+  /* form */
+  .form{display:grid;grid-template-columns:180px 1fr;gap:8px 14px;align-items:center}
+  .form label{font-size:11.5px;color:var(--muted)}
+  .form input,.form select{padding:6px 8px;border:1px solid var(--line);border-radius:3px;font-size:12px;font-family:var(--sans);background:#fff}
+  .arrrow{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .arrrow input{padding:6px 8px;border:1px solid var(--line);border-radius:3px;font-size:12px;font-family:var(--mono),var(--sans);background:#fff;flex:1;min-width:0}
+  .arrrow .lbl{font-size:10px;color:var(--muted);letter-spacing:.4px;width:26px;flex-shrink:0;text-align:right}
+  .arrhead{font-size:10px;letter-spacing:.4px;color:var(--muted);width:26px;flex-shrink:0;text-align:right}
+  .pill{display:inline-block;padding:2px 7px;border:1px solid var(--line);border-radius:99px;font-size:10.5px;margin:0 4px 4px 0;background:#fff}
+  pre{background:var(--navy);color:#DCE3F0;padding:12px;border-radius:3px;overflow:auto;font-size:11px;font-family:var(--mono)}
+  .empty{padding:30px;text-align:center;color:var(--hint);font-size:12px}
+  .chat{max-width:820px}
+  .msg{display:flex;margin-bottom:10px}
+  .msg.user{justify-content:flex-end}
+  .bubble{max-width:78%;padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.55}
+  .msg.user .bubble{background:var(--cream2)}
+  .msg.agent .bubble{background:#fff;border:1px solid var(--line)}
+  .msg .who{font-size:10px;color:var(--hint);letter-spacing:.5px;margin-bottom:4px}
+  .inline-plan{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+  .ipl{display:flex;gap:8px;font-size:11.5px;align-items:center;padding:3px 0;border-bottom:1px dashed #EDE8DC}
+  .ipl b{font-family:var(--mono);color:var(--muted);font-size:10px;width:26px}
+  .ipl .r{margin-left:auto;color:var(--gold2);font-weight:600;font-size:10px}
+  dialog{border:1px solid var(--line);border-radius:6px;padding:0;max-width:90vw}
+  dialog .hd{padding:10px 14px;border-bottom:1px solid var(--line);background:var(--cream)}
+  dialog .bd{padding:10px;background:var(--navy)}
+  dialog img{display:block;max-width:82vw;max-height:76vh}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <h1>EEG-Harness</h1>
+      <p>ANALYSIS · REVIEW · TRACE</p>
+    </div>
+    <nav id="nav">
+      <button data-v="jobs" class="on"><span class="k">01</span> <span data-i18n="任务看板">任务看板</span></button>
+      <button data-v="plan"><span class="k">02</span> <span data-i18n="计划编辑">计划编辑</span></button>
+      <button data-v="review"><span class="k">03</span> <span data-i18n="人工复核">人工复核</span></button>
+      <button data-v="results"><span class="k">04</span> <span data-i18n="结果与追溯">结果与追溯</span></button>
+      <button data-v="report"><span class="k">05</span> <span data-i18n="报告与审计">报告与审计</span></button>
+      <button data-v="spec"><span class="k">06</span> <span data-i18n="分析规格">分析规格</span></button>
+      <button data-v="chat"><span class="k">07</span> <span data-i18n="对话">对话</span></button>
+    </nav>
+    <div class="jobs-panel">
+      <h2>JOBS · <span id="jobcount">0</span></h2>
+      <div id="joblist"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="t" id="title" data-i18n="任务看板">任务看板</div>
+        <div class="sub" id="subtitle" data-i18n="未选择任务">未选择任务</div>
+      </div>
+      <div class="spacer"></div>
+      <span id="statechip" class="chip">—</span>
+      <button class="act" id="btn-run" data-i18n="运行到闸门">运行到闸门</button>
+      <button class="act ghost" id="btn-refresh" data-i18n="刷新">刷新</button>
+      <select class="act" id="lang" aria-label="Language">
+        <option value="zh-CN">简体中文</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+
+<dialog id="lightbox"><div class="hd" id="lb-title"></div><div class="bd"><img id="lb-img"/></div></dialog>
+
+<script>
+const API = "";
+let S = { jobs:[], cur:null, snap:null, view:"jobs", parsed:null };
+
+/* ---------------- i18n：词表来自 /api/i18n/{lang}，与桌面端同一份 locales */
+const STRINGS = { lang:"en", dir:"ltr", map:{} };
+const LANG_KEY = "eeg-harness.lang";
+
+function pluralOf(n){
+  const v = Number(n);
+  if(!isFinite(v)) return "other";
+  return (Math.abs(v) === 1) ? "one" : "other";
+}
+
+/** 取译文；缺翻译回落中文原文，绝不露 key。 */
+function tr(source, params){
+  let text = STRINGS.map[source];
+  if(text && typeof text === "object"){
+    const n = params && ("n" in params ? params.n : ("count" in params ? params.count : 0));
+    text = text[pluralOf(n)] || text.other || text.one || null;
+  }
+  if(typeof text !== "string") text = source;
+  if(params) text = text.replace(/\{(\w+)\}/g, (m,k)=> (k in params && params[k] !== undefined && params[k] !== null) ? String(params[k]) : m);
+  return text;
+}
+
+async function loadStrings(lang){
+  try{
+    const d = await api(`/api/i18n/${encodeURIComponent(lang)}`);
+    STRINGS.lang = d.lang || lang;
+    STRINGS.dir = d.direction || "ltr";
+    STRINGS.map = d.map || {};
+  }catch(err){
+    STRINGS.lang = "zh-CN"; STRINGS.dir = "ltr"; STRINGS.map = {};
+  }
+  document.documentElement.lang = STRINGS.lang;
+  document.documentElement.dir = STRINGS.dir;
+  applyStatic();
+}
+
+/** 静态节点：data-i18n 文本、data-i18n-ph 占位符、data-i18n-title 提示。 */
+function applyStatic(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = tr(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder = tr(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el=>{ el.title = tr(el.dataset.i18nTitle); });
+  const pick = $("#lang"); if(pick) pick.value = STRINGS.lang;
+}
+
+async function setLang(lang, {persist=true}={}){
+  await loadStrings(lang);
+  if(persist){ try{ localStorage.setItem(LANG_KEY, STRINGS.lang); }catch(_){} }
+  render();
+}
+
+const $ = (s)=>document.querySelector(s);
+const esc = (s)=> String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (t)=> t? t.replace("T"," ").replace(/(\+.*)$/,"") : "";
+
+async function api(path, opt={}){
+  const r = await fetch(API+path, {headers:{"Content-Type":"application/json"}, ...opt});
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+function chipFor(state){
+  const labels = {created:"待启动", running:"运行中", awaiting_review:"待复核",
+                  completed:"已完成", failed:"失败", cancelled:"已取消"};
+  const cls = {created:"run", running:"run", awaiting_review:"wait", completed:"ok", failed:"fail"}[state]||"";
+  const text = labels[state] ? tr(labels[state]) : state;
+  return `<span class="chip ${cls}">${esc(text)}</span>`;
+}
+
+async function refresh(){
+  const d = await api("/api/jobs");
+  S.jobs = d.jobs;
+  $("#jobcount").textContent = S.jobs.length;
+  if(!S.cur && S.jobs.length) S.cur = S.jobs[0].job_id;
+  if(S.cur) await loadJob(S.cur);
+  renderJobList();
+  render();
+}
+
+function renderJobList(){
+  $("#joblist").innerHTML = S.jobs.map(j=>`
+    <div class="job-item ${j.job_id===S.cur?"on":""}" data-job="${j.job_id}">
+      <div class="id">${j.job_id.replace("JOB-","")}</div>
+      <div class="meta">${esc(j.intent||"")} · ${tr("{n} 步",{n:j.step_count||0})} · ${esc(j.state||"")}</div>
+    </div>`).join("") || `<div class="meta" style="padding:6px">${esc(tr("暂无任务"))}</div>`;
+  document.querySelectorAll(".job-item").forEach(el=>{
+    el.onclick = async ()=>{ S.cur = el.dataset.job; await loadJob(S.cur); renderJobList(); render(); };
+  });
+}
+
+async function loadJob(id){
+  S.snap = await api(`/api/jobs/${id}`);
+  const j = S.snap.job;
+  $("#subtitle").textContent = `${id} · ${S.snap.plan.intent} · ${tr("{n} 步",{n:S.snap.plan.steps.length})}`;
+  $("#statechip").outerHTML = chipFor(j.state).replace('class="chip','id="statechip" class="chip');
+}
+
+function stateOf(){ return S.snap? S.snap.job.state : null; }
+
+const VIEW_TITLES = {jobs:"任务看板", plan:"计划编辑", review:"人工复核", results:"结果与追溯",
+                     report:"报告与审计", spec:"分析规格", chat:"对话"};
+
+function render(){
+  const v = S.view;
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on", b.dataset.v===v));
+  $("#title").textContent = tr(VIEW_TITLES[v] || "");
+  if(!S.snap){ $("#view").innerHTML = `<div class="empty">${esc(tr("左侧选择或新建一个任务"))}</div>`; return; }
+  const f = {jobs:viewJobs, plan:viewPlan, review:viewReview, results:viewResults,
+             report:viewReport, spec:viewSpec, chat:viewChat}[v];
+  $("#view").innerHTML = f();
+  wire();
+}
+
+/* ---------------- 01 任务看板 */
+function viewJobs(){
+  const s = S.snap, job = s.job, plan = s.plan;
+  const done = new Set(job.completed_steps||[]);
+  const stepHtml = plan.steps.map((st,i)=>{
+    const isDone = done.has(st.id);
+    const isNow = job.current_step===st.id;
+    return `<div class="step ${st.gate?"gate":""}">
+      <div class="n">${i+1}</div>
+      <div><div class="name">${esc(st.name)}</div>
+        <div class="desc">${esc(st.gate? tr("闸门：{gate}",{gate:st.gate}) : "")}</div></div>
+      ${st.gate?`<span class="tag">REVIEW</span>`:""}
+      <span class="done">${isDone? tr("✓ 完成") : (isNow? "…" : "")}</span>
+    </div>`;
+  }).join("");
+  const rows = S.jobs.map(j=>`
+    <tr class="${j.job_id===S.cur?"sel":""}">
+      <td class="mono">${j.job_id.replace("JOB-","")}</td>
+      <td>${chipFor(j.state)}</td>
+      <td class="hint">${esc((j.raw_request||"").slice(0,40))}</td>
+      <td class="mono hint">${fmt(j.created_at)}</td>
+    </tr>`).join("");
+  return `
+  <div class="card"><h3>${esc(tr("任务"))}</h3>
+    <table><tr><th>ID</th><th>${esc(tr("状态"))}</th><th>${esc(tr("请求"))}</th><th>${esc(tr("创建"))}</th></tr>${rows}</table>
+  </div>
+  <div class="card"><h3>${esc(tr("当前任务 · 步骤"))}</h3>${stepHtml}</div>
+  <div class="card"><h3>${esc(tr("状态机"))}</h3>
+    <div class="row">
+      <div class="col">${esc(tr("当前状态："))}${chipFor(job.state)}</div>
+      <div class="col">${esc(tr("已完成步骤："))}${(job.completed_steps||[]).length}/${plan.steps.length}</div>
+      <div class="col">plan_hash：<span class="mono">${plan.plan_hash.slice(0,12)}</span></div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 02 计划编辑 */
+function viewPlan(){
+  const p = S.parsed || S.snap.plan;
+  const steps = (p.steps||[]).map((st,i)=>`
+    <div class="step ${st.gate?"gate":""}">
+      <div class="n">${i+1}</div>
+      <div><div class="name">${esc(st.name)}</div>
+        <div class="desc">${esc(st.desc||"")}</div></div>
+      ${st.gate?`<span class="tag">REVIEW</span>`:""}
+    </div>`).join("");
+  const chips = p.parsed? Object.entries(p.parsed).filter(([k])=>
+      ["intent","profile","input","records","gates"].includes(k)).map(([k,v])=>
+      `<span class="kv"><b>${k.toUpperCase()}</b><span>${esc(v)}</span></span>`).join("") : "";
+  return `
+  <div class="card"><h3>${esc(tr("自然语言命令"))}</h3>
+    <div class="cmd">
+      <input id="cmd" data-i18n-ph="例如：把 data/session_01 按 P300 流程处理，ICA 不确定的成分暂停让我确认，最后生成图表和报告草稿" placeholder="${esc(tr("例如：把 data/session_01 按 P300 流程处理，ICA 不确定的成分暂停让我确认，最后生成图表和报告草稿"))}"/>
+      <button class="act" id="btn-parse">${esc(tr("解析计划"))}</button>
+      <button class="act gold" id="btn-create">${esc(tr("创建任务"))}</button>
+    </div>
+    <div class="interp">${chips || `<span class="hint">${esc(tr("输入一句话后点「解析计划」，这里会显示模型对请求的结构化理解"))}</span>`}</div>
+  </div>
+  <div class="card"><h3>${esc(tr("计划步骤（{n}）",{n:(p.steps||[]).length}))}</h3><div class="steps">${steps || `<div class="empty">${esc(tr("尚无计划"))}</div>`}</div></div>`;
+}
+
+/* ---------------- 03 人工复核 */
+function viewReview(){
+  const s = S.snap;
+  const pending = (s.reviews||[]).filter(r=>r.decision==="pending");
+  if(!pending.length){
+    const doneRows = (s.reviews||[]).map(r=>`
+      <tr><td class="mono">${r.gate}</td><td>${r.decision}</td>
+      <td class="hint">${esc(r.decided_by||"")}</td><td class="mono hint">${fmt(r.decided_at)}</td></tr>`).join("");
+    return `<div class="card"><h3>${esc(tr("无待复核项"))}</h3>
+      <div class="hint">${esc(tr("执行到闸门时会在这里出现。已完成的复核："))}</div>
+      <table style="margin-top:10px"><tr><th>${esc(tr("闸门"))}</th><th>${esc(tr("结果"))}</th><th>${esc(tr("操作人"))}</th><th>${esc(tr("时间"))}</th></tr>${doneRows}</table>
+    </div>`;
+  }
+  return pending.map(r=>{
+    const prop = r.proposal||{};
+    const ev = r.evidence||{};
+    let body = "";
+    if(r.gate==="review_ica"){
+      const comps = (ev.components||[]).map(c=>`
+        <tr><td class="mono">${c.component}</td><td class="mono">${(c.kurtosis||0).toFixed(2)}</td>
+        <td class="mono">${(c.eog_corr||0).toFixed(2)}</td><td>${c.flagged? esc(tr("建议排除")) : esc(tr("保留"))}</td></tr>`).join("");
+      body = `<div class="hint">${esc(tr("规则：{rule}，阈值 {threshold}",{rule:ev.rule||"",threshold:ev.threshold}))}</div>
+        <table style="margin-top:8px"><tr><th>${esc(tr("成分"))}</th><th>${esc(tr("峰度"))}</th><th>EOG ${esc(tr("相关"))}</th><th>${esc(tr("建议"))}</th></tr>${comps}</table>`;
+    } else if(r.gate==="stats_decisions"){
+      body = `<div class="hint">${esc(tr("模型 {model} · 校正 {correction} · 家族校正 {fdr}",{model:prop.model,correction:prop.correction,fdr:prop.fdr}))}</div>
+        <div style="margin-top:8px">${(prop.prespecified||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div>`;
+    } else {
+      body = `<div class="hint">${esc(JSON.stringify(prop))}</div>`;
+    }
+    return `<div class="card" style="border-color:var(--gold)">
+      <h3>${r.gate} · ${r.proposed_by==="agent"? esc(tr("AGENT 建议")) : esc(tr("待确认"))}</h3>
+      <div class="row"><div class="col">${body}</div>
+      <div class="col" style="max-width:320px">
+        <div class="hint">${esc(tr("决定会写入 review_decision.json，并进入审计链"))}</div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="act teal" data-decide="${r.gate}:accept">${esc(tr("接受"))}</button>
+          <button class="act ghost" data-decide="${r.gate}:reject">${esc(tr("拒绝"))}</button>
+        </div>
+      </div></div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------------- 04 结果与追溯 */
+function viewResults(){
+  const s = S.snap, m = s.manifest||{}, trc = m.trace||{};
+  const arts = (m.artifacts||[]).map(a=>{
+    const isImg = a.path.endsWith(".png");
+    const src = `/api/jobs/${s.job.job_id}/artifacts/${a.artifact_id}`;
+    return `<div class="art" data-img="${isImg?src:""}" data-cap="${esc(a.path)}">
+      ${isImg? `<img src="${src}" alt="${esc(a.path)}"/>` : `<div style="height:130px;display:flex;align-items:center;justify-content:center;color:var(--hint);font-size:11px">${esc(a.kind)}</div>`}
+      <div class="lbl">${esc(a.kind)} · ${esc(a.path)}</div></div>`;
+  }).join("");
+  const traceRows = [
+    ["输入哈希", trc.input_hash], ["配置哈希", trc.config_hash], ["规格哈希", trc.spec_hash],
+    ["计划哈希", trc.plan_hash], ["算法版本", trc.algorithm_version],
+    ["剔除成分", (trc.removed_components||[]).join(", ")||tr("无")],
+    ["标记通道", (trc.flagged_channels||[]).join(", ")||tr("无")],
+    ["警告", (trc.warnings||[]).join("；")||tr("无")],
+    ["人工决定", (trc.decisions||[]).join(", ")||tr("无")],
+  ].map(([k,v])=>`<tr><td class="hint">${esc(tr(k))}</td><td class="mono">${esc(v)}</td></tr>`).join("");
+  return `
+  <div class="card"><h3>${esc(tr("产物 ({n})",{n:(m.artifacts||[]).length}))}</h3><div class="grid">${arts||`<div class='empty'>${esc(tr("暂无产物"))}</div>`}</div></div>
+  <div class="card"><h3>${esc(tr("追溯链"))}</h3><table>${traceRows}</table>
+    <div class="hint" style="margin-top:8px">${esc(tr("每张图都能沿 parents 倒推回输入、配置与人工决定；这里展示的是 job 级汇总。"))}</div>
+  </div>`;
+}
+
+/* ---------------- 05 报告与审计 */
+function viewReport(){
+  const s = S.snap;
+  const rep = (s.manifest.artifacts||[]).find(a=>a.kind==="report");
+  const ev = (s.events||[]).slice().reverse().map(e=>`
+    <div class="ev ${e.action.includes("awaiting")||e.action.includes("review")?"gold":""}">
+      <div class="t">${fmt(e.ts)} · ${esc(e.actor)}</div>
+      <div class="a">${esc(e.action)} <span class="mono hint">${esc(e.target||"")}</span></div>
+    </div>`).join("");
+  return `
+  <div class="row">
+    <div class="col">
+      <div class="card"><h3>${esc(tr("报告草稿"))}</h3>
+        ${rep? `<div>${esc(rep.path)}</div>
+          <div class="hint">${esc(tr("状态：DRAFT / NEEDS SIGN-OFF"))}</div>
+          <div style="margin-top:10px"><a class="act ghost" style="display:inline-block" href="/api/jobs/${s.job.job_id}/artifacts/${rep.artifact_id}" download>${esc(tr("下载草稿"))}</a></div>`
+          : `<div class="empty">${esc(tr("尚未生成报告：执行到 generate_report 步骤后出现"))}</div>`}
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><h3>${esc(tr("审计事件 ({n})",{n:(s.events||[]).length}))}</h3><div class="tl">${ev||`<div class='hint'>${esc(tr("暂无事件"))}</div>`}</div></div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 06 分析规格 */
+function viewSpec(){
+  const sp = S.snap.spec;
+  if(!sp) return `<div class="empty">${esc(tr("尚未创建分析规格"))}</div>`;
+  const frozen = !!sp.frozen_at;
+  const dis = frozen? "disabled":"";
+  const EDITABLE = tr("· 可编辑"), FROZEN = tr("· 已冻结");
+  const corrRows = (sp.correlations||[]).map((c,i)=>`
+    <div class="arrrow">
+      <span class="arrhead">#${i+1}</span>
+      <input data-arr="correlations" data-i="${i}" data-f="x" value="${esc(c.x||"")}" placeholder="${esc(tr("x 列名"))}" ${dis}/>
+      <span class="hint">↔</span>
+      <input data-arr="correlations" data-i="${i}" data-f="y" value="${esc(c.y||"")}" placeholder="${esc(tr("y 列名"))}" ${dis}/>
+      <button class="act ghost" data-delrow="correlations:${i}" ${dis}>${esc(tr("删除"))}</button>
+    </div>`).join("") || `<div class="hint">${esc(tr("无关联分析"))}</div>`;
+  const addRows = (sp.additive||[]).map((a,i)=>`
+    <div class="arrrow">
+      <span class="arrhead">#${i+1}</span>
+      <input data-arr="additive" data-i="${i}" data-f="dv" value="${esc(a.dv||"")}" placeholder="${esc(tr("因变量列名"))}" style="max-width:180px" ${dis}/>
+      <input data-arr="additive" data-i="${i}" data-f="covariates" value="${esc((a.covariates||[]).join(","))}" placeholder="${esc(tr("协变量，逗号分隔（字符串自动哑变量化）"))}" ${dis}/>
+      <button class="act ghost" data-delrow="additive:${i}" ${dis}>${esc(tr("删除"))}</button>
+    </div>`).join("") || `<div class="hint">${esc(tr("无校正模型"))}</div>`;
+  return `
+  <div class="card"><h3>analysis_spec.json ${frozen? FROZEN:EDITABLE}</h3>
+    <div class="form" id="specform">
+      <label>${esc(tr("因变量"))}</label><input data-k="dv" value="${esc(sp.dv)}" ${dis}/>
+      <label>${esc(tr("被试列"))}</label><input data-k="subject" value="${esc(sp.subject)}" ${dis}/>
+      <label>${esc(tr("组间因素"))}</label><input data-k="between" value="${esc((sp.between||[]).join(","))}" ${dis}/>
+      <label>${esc(tr("被试内因素"))}</label><input data-k="within" value="${esc((sp.within||[]).join(","))}" ${dis}/>
+      <label>${esc(tr("模型"))}</label><select data-k="model" ${dis}>
+        ${["mixed_anova","rm_anova"].map(m=>`<option ${sp.model===m?"selected":""}>${m}</option>`).join("")}</select>
+      <label>${esc(tr("校正"))}</label><select data-k="correction" ${dis}>
+        ${["gg","none"].map(m=>`<option ${sp.correction===m?"selected":""}>${m}</option>`).join("")}</select>
+      <label>FDR ${esc(tr("家族"))}</label><select data-k="fdr_family" ${dis}>
+        ${["bh","none"].map(m=>`<option ${sp.fdr_family===m?"selected":""}>${m}</option>`).join("")}</select>
+      <label>${esc(tr("主终点"))}</label><input data-k="primary_endpoint" value="${esc(sp.primary_endpoint)}" ${dis}/>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="act" id="btn-save-spec" ${dis}>${esc(tr("保存（新版本）"))}</button>
+      <button class="act gold" id="btn-freeze-spec" ${dis}>${esc(tr("冻结规格"))}</button>
+    </div>
+    <div class="hint" style="margin-top:8px">${esc(tr("版本 {version} · hash",{version:sp.version}))} <span class="mono">${esc(sp.spec_hash.slice(0,16))}</span>
+      ${frozen? esc(tr(" · 冻结于 {at}",{at:fmt(sp.frozen_at)})):""}</div>
+  </div>
+  <div class="card"><h3>${esc(tr("个体水平关联 · correlations {state}",{state:frozen?FROZEN:""}))}</h3>
+    <div class="hint" style="margin-bottom:8px">${esc(tr("被试级宽表上做组内中心化 Pearson + Spearman 同向性 + LOO + bootstrap CI；x / y 需为宽表列名"))}</div>
+    <div id="corr-rows">${corrRows}</div>
+    <div style="margin-top:8px"><button class="act ghost" data-addrow="correlations" ${dis}>${esc(tr("+ 加一行"))}</button></div>
+  </div>
+  <div class="card"><h3>${esc(tr("校正模型 · additive {state}",{state:frozen?FROZEN:""}))}</h3>
+    <div class="hint" style="margin-bottom:8px">${esc(tr("dv ~ group + 协变量（HC3 稳健标准误）；协变量为字符串列时自动哑变量化"))}</div>
+    <div id="add-rows">${addRows}</div>
+    <div style="margin-top:8px"><button class="act ghost" data-addrow="additive" ${dis}>${esc(tr("+ 加一行"))}</button></div>
+  </div>
+  <div class="card"><h3>${esc(tr("预设 vs 探索"))}</h3>
+    <div><b style="font-size:11px;color:var(--muted)">PRESPECIFIED</b><br/>${(sp.prespecified||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join("")}</div>
+    <div style="margin-top:10px"><b style="font-size:11px;color:var(--muted)">EXPLORATORY</b><br/>${(sp.exploratory||[]).map(x=>`<span class="pill">${esc(x)}</span>`).join("") || `<span class="hint">${esc(tr("无"))}</span>`}</div>
+  </div>`;
+}
+
+/* ---------------- 07 对话 */
+function viewChat(){
+  const s = S.snap;
+  const lines = s.plan.steps.map((st,i)=>`
+    <div class="ipl"><b>${String(i+1).padStart(2,"0")}</b><span>${esc(st.name)}</span>
+      ${st.gate?`<span class="r">REVIEW</span>`:""}</div>`).join("");
+  return `<div class="chat">
+    <div class="msg user"><div class="bubble">${esc(s.plan.raw_request||tr("（无原始请求）"))}</div></div>
+    <div class="msg agent"><div class="bubble">
+      <div class="who">AGENT · PARSED INTO PLAN · ${s.plan.requires_review.length} REVIEW GATES</div>
+      <div>${esc(tr("已解析为 {steps} 个步骤，{gates} 个闸门等待确认。",{steps:s.plan.steps.length,gates:s.plan.requires_review.length}))}</div>
+      <div class="inline-plan">${lines}</div>
+    </div></div>
+    <div class="card" style="margin-top:14px">
+      <h3>${esc(tr("继续对话"))}</h3>
+      <div class="cmd"><input id="cmd2" placeholder="${esc(tr("输入指令…"))}"/>
+      <button class="act" id="btn-chat">${esc(tr("发送"))}</button></div>
+      <div class="hint">${esc(tr("对话入口与命令栏共用同一份 plan.json；不能绕过计划确认。"))}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 事件绑定 */
+function wire(){
+  document.querySelectorAll("[data-decide]").forEach(b=>{
+    b.onclick = async ()=>{
+      const [gate, decision] = b.dataset.decide.split(":");
+      const applied = decision==="accept" ? {} : {};
+      await api(`/api/jobs/${S.cur}/review/${gate}`, {method:"POST",
+        body: JSON.stringify({decision, decided_by:"user", applied})});
+      await loadJob(S.cur); render();
+    };
+  });
+  document.querySelectorAll("[data-img]").forEach(el=>{
+    if(!el.dataset.img) return;
+    el.onclick = ()=>{ $("#lb-img").src = el.dataset.img; $("#lb-title").textContent = el.dataset.cap; $("#lb").showModal(); };
+  });
+  const bp = $("#btn-parse");
+  if(bp) bp.onclick = async ()=>{
+    const text = $("#cmd").value.trim(); if(!text) return;
+    S.parsed = await api("/api/parse", {method:"POST", body: JSON.stringify({text})});
+    render();
+  };
+  const bc = $("#btn-create");
+  if(bc) bc.onclick = async ()=>{
+    const text = $("#cmd").value.trim(); if(!text) return;
+    const d = await api("/api/jobs", {method:"POST", body: JSON.stringify({text})});
+    S.cur = d.job.job_id; S.parsed = null;
+    await loadJob(S.cur); render();
+  };
+  const bs = $("#btn-save-spec");
+  if(bs) bs.onclick = async ()=>{
+    const patch = {};
+    document.querySelectorAll("#specform [data-k]").forEach(el=>{
+      const k = el.dataset.k; let v = el.value;
+      if(k==="between"||k==="within") v = v.split(",").map(s=>s.trim()).filter(Boolean);
+      patch[k] = v;
+    });
+    const arrays = {correlations:[], additive:[]};
+    document.querySelectorAll("[data-arr]").forEach(el=>{
+      const a = el.dataset.arr, i = +el.dataset.i, f = el.dataset.f;
+      while(arrays[a].length <= i) arrays[a].push(a==="additive"? {dv:"", covariates:[]} : {x:"",y:""});
+      const row = arrays[a][i];
+      if(a==="additive" && f==="covariates") row.covariates = el.value.split(",").map(s=>s.trim()).filter(Boolean);
+      else row[f] = el.value.trim();
+    });
+    patch.correlations = arrays.correlations.filter(r=>r.x||r.y);
+    patch.additive = arrays.additive.filter(r=>r.dv||(r.covariates||[]).length);
+    await api(`/api/jobs/${S.cur}/spec`, {method:"PUT", body: JSON.stringify({patch})});
+    await loadJob(S.cur); render();
+  };
+  document.querySelectorAll("[data-addrow]").forEach(b=>{
+    b.onclick = ()=>{
+      const a = b.dataset.addrow, sp = S.snap.spec;
+      (a==="additive"? sp.additive : sp.correlations).push(a==="additive"? {dv:"",covariates:[]} : {x:"",y:""});
+      render();
+    };
+  });
+  document.querySelectorAll("[data-delrow]").forEach(b=>{
+    b.onclick = ()=>{
+      const [a, i] = b.dataset.delrow.split(":");
+      (a==="additive"? S.snap.spec.additive : S.snap.spec.correlations).splice(+i, 1);
+      render();
+    };
+  });
+  const bf = $("#btn-freeze-spec");
+  if(bf) bf.onclick = async ()=>{
+    await api(`/api/jobs/${S.cur}/spec/freeze`, {method:"POST"});
+    await loadJob(S.cur); render();
+  };
+  const ch = $("#btn-chat");
+  if(ch) ch.onclick = ()=>{ $("#cmd") && ($("#cmd").value = $("#cmd2").value); S.view="plan"; render(); };
+}
+
+document.querySelectorAll("#nav button").forEach(b=>{
+  b.onclick = ()=>{ S.view = b.dataset.v; location.hash = b.dataset.v; render(); };
+});
+window.addEventListener("hashchange", ()=>{
+  const v = location.hash.replace("#","");
+  if(["jobs","plan","review","results","report","spec","chat"].includes(v)){ S.view = v; render(); }
+});
+
+$("#btn-run").onclick = async ()=>{
+  if(!S.cur) return;
+  await api(`/api/jobs/${S.cur}/run`, {method:"POST"});
+  await loadJob(S.cur); render();
+};
+$("#btn-refresh").onclick = refresh;
+$("#lang").onchange = (e)=> setLang(e.target.value);
+
+(async function boot(){
+  const v = location.hash.replace("#","");
+  if(["jobs","plan","review","results","report","spec","chat"].includes(v)) S.view = v;
+  let saved;
+  const defaultLang = /^zh/i.test(navigator.language || "") ? "zh-CN" : "en";
+  try{ saved = localStorage.getItem(LANG_KEY) || defaultLang; }catch(_){ saved = defaultLang; }
+  await loadStrings(saved);
+  await refresh();
+})();
+</script>
+</body>
+</html>

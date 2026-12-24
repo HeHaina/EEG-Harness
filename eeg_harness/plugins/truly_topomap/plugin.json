@@ -1,0 +1,10 @@
+{
+  "name": "truly_topomap",
+  "version": "1.0",
+  "license": "Apache-2.0",
+  "capability": "visualization",
+  "requires_python": [
+    "mne",
+    "matplotlib"
+  ]
+}

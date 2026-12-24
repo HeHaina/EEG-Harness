@@ -1,0 +1,10 @@
+{
+  "profile_id": "erp_default",
+  "institution": {"name": "", "logo_path": "", "title": "ERP 分析报告"},
+  "layout": {"top_margin_cm": 2.54, "bottom_margin_cm": 2.54, "left_margin_cm": 3.18, "right_margin_cm": 3.18, "show_page_border": true},
+  "chapters": ["identity", "test", "figures", "metrics", "statistics", "conclusion", "signature"],
+  "components": [],
+  "metrics": {"mean": true, "peak": true, "latency": true, "duration": false},
+  "output": {"filename": "{patient_id}_{record_name}.docx", "include_trace": true},
+  "template_path": ""
+}

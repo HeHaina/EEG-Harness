@@ -1,0 +1,158 @@
+{
+  "p300_v1": {
+    "prerequisites": {
+      "objects": [
+        "raw", "epochs"
+      ],
+      "mode": "task",
+      "min_eeg": 1,
+      "required_channels": [],
+      "montage": "recorded_or_confirmed"
+    },
+    "epoching": {
+      "event_map": {
+        "Target": [
+          1
+        ],
+        "NonTarget": [
+          2
+        ]
+      },
+      "tmin": -0.2,
+      "tmax": 0.8,
+      "baseline": [
+        null,
+        0
+      ],
+      "anchor": "confirmed_event"
+    },
+    "processing": {
+      "filter": {
+        "l_freq": 0.1,
+        "h_freq": 30
+      },
+      "reference": "average",
+      "gates": [
+        "review_intake",
+        "review_ica",
+        "review_epochs"
+      ]
+    },
+    "features": [
+      "erp"
+    ],
+    "statistics": {
+      "whitelist": [
+        "paired",
+        "lmm"
+      ],
+      "outputs": [
+        "epochs",
+        "qc",
+        "feature_table"
+      ]
+    }
+  },
+  "mi_v1": {
+    "prerequisites": {
+      "objects": [
+        "raw", "epochs"
+      ],
+      "mode": "task",
+      "min_eeg": 2,
+      "required_channels": [
+        "C3",
+        "C4"
+      ],
+      "montage": "recorded_or_confirmed"
+    },
+    "epoching": {
+      "event_map": {
+        "Left": [
+          1
+        ],
+        "Right": [
+          2
+        ]
+      },
+      "tmin": -1,
+      "tmax": 4,
+      "baseline": [
+        null,
+        0
+      ],
+      "anchor": "confirmed_event"
+    },
+    "processing": {
+      "filter": {
+        "l_freq": 1,
+        "h_freq": 100
+      },
+      "reference": "average",
+      "gates": [
+        "review_intake",
+        "review_ica",
+        "review_epochs"
+      ]
+    },
+    "features": [
+      "mi",
+      "spectral",
+      "connectivity"
+    ],
+    "statistics": {
+      "whitelist": [
+        "paired",
+        "lmm"
+      ],
+      "outputs": [
+        "epochs",
+        "qc",
+        "feature_table"
+      ]
+    }
+  },
+  "resting_v1": {
+    "prerequisites": {
+      "objects": [
+        "raw", "epochs"
+      ],
+      "mode": "resting",
+      "min_eeg": 1,
+      "required_channels": [],
+      "montage": "recorded_or_confirmed"
+    },
+    "epoching": {
+      "win_len_s": 2,
+      "overlap": 0.5
+    },
+    "processing": {
+      "filter": {
+        "l_freq": 0.5,
+        "h_freq": 40
+      },
+      "reference": "average",
+      "gates": [
+        "review_intake",
+        "review_ica",
+        "review_epochs"
+      ]
+    },
+    "features": [
+      "spectral",
+      "connectivity"
+    ],
+    "statistics": {
+      "whitelist": [
+        "paired",
+        "lmm"
+      ],
+      "outputs": [
+        "epochs",
+        "qc",
+        "feature_table"
+      ]
+    }
+  }
+}
+

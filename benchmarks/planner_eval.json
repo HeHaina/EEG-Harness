@@ -1,0 +1,452 @@
+[
+  {
+    "id": "case-01",
+    "prompt": "这个目录按 P300 模板跑",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "zh"
+  },
+  {
+    "id": "case-01-en",
+    "prompt": "Run this directory using the P300 template",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "en"
+  },
+  {
+    "id": "case-02",
+    "prompt": "处理这批 oddball 原始数据",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "zh"
+  },
+  {
+    "id": "case-02-en",
+    "prompt": "Process these oddball raw data",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "en"
+  },
+  {
+    "id": "case-03",
+    "prompt": "P300 的 ICA 停下来让我看",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "zh"
+  },
+  {
+    "id": "case-03-en",
+    "prompt": "Stop for my review of the P300 ICA",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "en"
+  },
+  {
+    "id": "case-04",
+    "prompt": "P300 只要分段结果",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "zh"
+  },
+  {
+    "id": "case-04-en",
+    "prompt": "Only save P300 epochs",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "en"
+  },
+  {
+    "id": "case-05",
+    "prompt": "按 P300 流程预处理",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "zh"
+  },
+  {
+    "id": "case-05-en",
+    "prompt": "Preprocess using the P300 workflow",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "en"
+  },
+  {
+    "id": "case-06",
+    "prompt": "给 oddball 数据出波形图",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "zh"
+  },
+  {
+    "id": "case-06-en",
+    "prompt": "Plot waveforms for the oddball data",
+    "action": "draft_plan",
+    "template": "p300_default",
+    "lang": "en"
+  },
+  {
+    "id": "case-07",
+    "prompt": "ICA 成分数改成 8，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 8
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-07-en",
+    "prompt": "Set ICA components to 8, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 8
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-08",
+    "prompt": "ICA 成分数改成 12，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 12
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-08-en",
+    "prompt": "Set ICA components to 12, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 12
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-09",
+    "prompt": "ICA 成分数改成 15，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 15
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-09-en",
+    "prompt": "Set ICA components to 15, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 15
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-10",
+    "prompt": "ICA 成分数改成 20，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 20
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-10-en",
+    "prompt": "Set ICA components to 20, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 20
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-11",
+    "prompt": "ICA 成分数改成 25，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 25
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-11-en",
+    "prompt": "Set ICA components to 25, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 25
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-12",
+    "prompt": "ICA 成分数改成 30，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 30
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-12-en",
+    "prompt": "Set ICA components to 30, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 30
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-13",
+    "prompt": "成分数改成 90% 方差，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.9
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-13-en",
+    "prompt": "Set ICA components to 90%, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.9
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-14",
+    "prompt": "成分数改成 95% 方差，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.95
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-14-en",
+    "prompt": "Set ICA components to 95%, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.95
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-15",
+    "prompt": "成分数改成 99% 方差，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.99
+      }
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-15-en",
+    "prompt": "Set ICA components to 99%, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.99
+      }
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-16",
+    "prompt": "成分数改成 99%，参考放 ICA 前面，其他不变",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.99
+      },
+      "reference_stage": "pre_ica"
+    },
+    "lang": "zh"
+  },
+  {
+    "id": "case-16-en",
+    "prompt": "Set ICA components to 99% and reference before ICA, keep others unchanged",
+    "action": "propose_fork_patch",
+    "patch": {
+      "ica": {
+        "n_components": 0.99
+      },
+      "reference_stage": "pre_ica"
+    },
+    "lang": "en"
+  },
+  {
+    "id": "case-17",
+    "prompt": "帮我检验差异波显著性",
+    "action": "clarify",
+    "lang": "zh"
+  },
+  {
+    "id": "case-17-en",
+    "prompt": "Test the significance of the difference wave",
+    "action": "clarify",
+    "lang": "en"
+  },
+  {
+    "id": "case-18",
+    "prompt": "刚才的差异波显著吗",
+    "action": "clarify",
+    "lang": "zh"
+  },
+  {
+    "id": "case-18-en",
+    "prompt": "Is the difference wave significant?",
+    "action": "clarify",
+    "lang": "en"
+  },
+  {
+    "id": "case-19",
+    "prompt": "差异波做显著性检验，其他不变",
+    "action": "clarify",
+    "lang": "zh"
+  },
+  {
+    "id": "case-19-en",
+    "prompt": "Test difference wave significance, keep others unchanged",
+    "action": "clarify",
+    "lang": "en"
+  },
+  {
+    "id": "case-20",
+    "prompt": "给这批人做差异波显著性",
+    "action": "clarify",
+    "lang": "zh"
+  },
+  {
+    "id": "case-20-en",
+    "prompt": "Test the significance of the difference wave for this group",
+    "action": "clarify",
+    "lang": "en"
+  },
+  {
+    "id": "case-21",
+    "prompt": "算下差异波是否显著",
+    "action": "clarify",
+    "lang": "zh"
+  },
+  {
+    "id": "case-21-en",
+    "prompt": "Check whether the difference wave is significant",
+    "action": "clarify",
+    "lang": "en"
+  },
+  {
+    "id": "case-22",
+    "prompt": "这次停在哪一步",
+    "action": "diagnose_job",
+    "lang": "zh"
+  },
+  {
+    "id": "case-22-en",
+    "prompt": "Which step did this run stop at?",
+    "action": "diagnose_job",
+    "lang": "en"
+  },
+  {
+    "id": "case-23",
+    "prompt": "诊断执行",
+    "action": "diagnose_job",
+    "lang": "zh"
+  },
+  {
+    "id": "case-23-en",
+    "prompt": "Diagnose the run",
+    "action": "diagnose_job",
+    "lang": "en"
+  },
+  {
+    "id": "case-24",
+    "prompt": "这次删了哪些成分",
+    "action": "diagnose_job",
+    "lang": "zh"
+  },
+  {
+    "id": "case-24-en",
+    "prompt": "Which components were removed in this run?",
+    "action": "diagnose_job",
+    "lang": "en"
+  },
+  {
+    "id": "case-25",
+    "prompt": "事件配对规则怎么填",
+    "action": "search_eeh_docs",
+    "lang": "zh"
+  },
+  {
+    "id": "case-25-en",
+    "prompt": "How do I fill in the event pairing rules?",
+    "action": "search_eeh_docs",
+    "lang": "en"
+  },
+  {
+    "id": "case-26",
+    "prompt": "ICLabel 为什么提示平均参考",
+    "action": "search_eeh_docs",
+    "lang": "zh"
+  },
+  {
+    "id": "case-26-en",
+    "prompt": "Why does ICLabel ask for an average reference?",
+    "action": "search_eeh_docs",
+    "lang": "en"
+  },
+  {
+    "id": "case-27",
+    "prompt": "跟上一版比一下",
+    "action": "compare_runs",
+    "lang": "zh"
+  },
+  {
+    "id": "case-27-en",
+    "prompt": "Compare this with the previous run",
+    "action": "compare_runs",
+    "lang": "en"
+  },
+  {
+    "id": "case-28",
+    "prompt": "对比两版",
+    "action": "compare_runs",
+    "lang": "zh"
+  },
+  {
+    "id": "case-28-en",
+    "prompt": "Compare two versions",
+    "action": "compare_runs",
+    "lang": "en"
+  }
+]

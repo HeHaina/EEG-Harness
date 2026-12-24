@@ -1,0 +1,17 @@
+EEG-Harness
+Copyright 2026 Ted Black
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this software except in compliance with the License.
+You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0.
+
+Scope and Intended Use Notice:
+EEG-Harness is an open-source workbench for electrophysiological signal review,
+quality control, statistical analysis, and structured report drafting. It is not
+a certified medical device or Software as a Medical Device (SaMD), and it does
+not provide automated clinical diagnosis, triage, or treatment recommendations.
+All signal exclusions, event mappings, statistical designs, and signed reports
+remain under the responsibility of qualified human operators and researchers.
+
+Third-party runtime dependencies and external benchmark dataset attributions are
+documented in THIRD_PARTY_NOTICES.md.
